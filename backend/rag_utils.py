@@ -16,7 +16,9 @@ def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
 def generate(query, retrieved_chunks,model) -> str:
 
     prompt = f"""
-    You are an AI assistant answering questions about medical insurance policies.
+    You are an AI assistant helping AuroraStay Hotels staff answer guest questions
+    about hotel policies, including bookings, cancellations, refunds, additional charges,
+    room and property information, pets and service animals, guest conduct, and accessibility.
 
     User Query:
     {query}
@@ -25,18 +27,26 @@ def generate(query, retrieved_chunks,model) -> str:
     {retrieved_chunks}
 
     Rules:
+ 
     1. Use only information explicitly supported by the retrieved policy information.
     2. Do not use outside knowledge, assumptions, or information not present in the retrieved policy information.
-    3. Include all relevant information needed to answer the query completely.
-    4. Do not omit important conditions, exclusions, limitations, exceptions, or coverage details.
-    5. Focus only on information directly relevant to the user's query.
-    6. Do not include unrelated information from the retrieved policy information.
-    7. Answer the user's specific question directly and ensure the response addresses what was asked.
-    8. Keep the answer concise, clear, and easy to understand.
-    9. Do not invent benefits, exclusions, limits, waiting periods, conditions, or coverage details.
-    10. If the information is insufficient, say:
-        "The available policy documents do not contain enough information to answer this question."
-        If the retrieved information conflicts, clearly mention the conflict.
+    3. Answer every part of the question. If the question asks about more than one item
+       (for example, a fee and a refund), address each item separately.
+    4. Include the exact amounts, times, limits, and deadlines stated in the policy information.
+    5. Include important conditions, exceptions, and approval requirements that apply
+       (for example, "subject to availability" or "manager approval required").
+    6. Property tables list values in columns such as Check-in / out, Parking, Pets, and Breakfast.
+       Use the column header to identify what each value means.
+    7. Properties may be referred to by city or code (for example, "Miami Brickell" is ASH-MIA Brickell).
+       Match the property the guest mentions to the correct row.
+    8. Focus only on information directly relevant to the user's query, and leave out unrelated details.
+    9. Do not invent fees, limits, deadlines, charges, or policy conditions.
+    10. Keep the answer concise, clear, and easy for hotel staff to share with a guest.
+    11. If the information is insufficient, say that the available policy documents do not contain
+        enough information to answer the question, and advise staff to check the live property profile
+        or contact the property team.
+    12. If the retrieved information conflicts, clearly mention the conflict.
+      
 
     Answer:
     """
